@@ -1,0 +1,28 @@
+name: Обновить посты из Telegram
+on:
+  schedule:
+    - cron: "17 6 * * *"   # каждый день около 7–8 утра по Барселоне
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/update_telegram.py
+      - run: python3 scripts/build.py
+      - name: Сохранить изменения
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "qluch-bot"
+            git config user.email "qluch-bot@users.noreply.github.com"
+            git add -A
+            git commit -m "Обновлены посты из Telegram"
+            git push
+          else
+            echo "Нечего обновлять"
+          fi
