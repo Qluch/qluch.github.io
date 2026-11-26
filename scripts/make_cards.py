@@ -71,30 +71,31 @@ def scene(bg, *parts, label=""):
 
 
 CARDS = {
-    # Разговорный клуб испанского: болтают на испанском
+    # Разговорный клуб испанского: оливковый смотрит вправо, фиолетовый — влево,
+    # жёлтый улыбается посередине
     "card_club": scene(
-        "#FFAACC",
-        put("olive", 70, 170, 330),
-        put("orange", 250, 120, 380),
-        put("blue", 520, 150, 330),
-        bubble(70, 50, "¡Hola! ¿Qué tal?", "right"),
-        bubble(520, 60, "¡Muy bien!", "left"),
+        "#7EBDD3",
+        put("yellow", 285, 205, 300),
+        put("olive", 60, 180, 330),
+        put("purple", 545, 170, 340),
+        bubble(40, 42, "¡Hola! ¿Qué tal?", "right"),
+        bubble(560, 52, "¡Muy bien!", "left"),
     ),
-    # Каталанский клуб
+    # Каталанский клуб: смотрят друг на друга
     "card_catala": scene(
-        "#828F40",
-        put("purple", 110, 150, 330),
-        put("yellow", 400, 150, 330, flip=True),
-        bubble(70, 40, "Bon dia!", "right"),
-        bubble(480, 40, "Com va?", "left"),
+        "#FDD817",
+        put("purple", 170, 175, 340, flip=True),
+        put("olive", 420, 180, 330, flip=True),
+        bubble(90, 50, "Bon dia!", "right"),
+        bubble(500, 50, "Com va?", "left"),
     ),
-    # Языковые пары: двое, разные языки
+    # Языковые пары: оранжевый и розовый смотрят друг на друга
     "card_pairs": scene(
-        "#FFA91E",
-        put("blue", 110, 160, 320),
-        put("pink", 420, 130, 340, flip=True),
-        bubble(80, 50, "Привет!", "right"),
-        bubble(490, 50, "¡Hola!", "left"),
+        "#828F40",
+        put("orange", 130, 170, 360),
+        put("pink", 400, 150, 380, flip=True),
+        bubble(70, 48, "Привет!", "right"),
+        bubble(500, 48, "¡Hola!", "left"),
     ),
     # Ридинг-группа: розовый и жёлтый читают книжку (как в макете)
     "card_reading": scene(
@@ -105,11 +106,11 @@ CARDS = {
     ),
     # Группа поддержки: все вместе, рядом сердечко
     "card_support": scene(
-        "#7EBDD3",
+        "#FFAACC",
         f'<g transform="translate(-110 -260) scale(0.6)">'
         + CHARS["blue"][1] + CHARS["purple"][1] + CHARS["orange"][1]
         + CHARS["olive"][1] + CHARS["black"][1] + "</g>",
-        heart(640, 110, 1.6, "#FF86C9"), heart(700, 60, 0.9, "#fff"),
+        heart(650, 110, 1.6, "#fff"), heart(712, 58, 0.9, "#FF86C9"),
     ),
     # Поэтические вечера: ночь, звёзды, слушают с закрытыми глазами
     "card_poetry": scene(
