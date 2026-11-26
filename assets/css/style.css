@@ -60,7 +60,7 @@ a:hover { text-decoration-thickness: 2px; }
 .nav { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; font-size: 16px; }
 .nav a { text-decoration: none; padding: 6px 2px; }
 .nav a[aria-current="page"] { border-bottom: 2px solid var(--ink); }
-.nav .lang { border: 1px solid var(--ink); border-radius: 999px; padding: 4px 12px; }
+.nav .lang { border: 1px solid var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
 .nav-toggle { display: none; }
 
 /* Типографика */
@@ -183,3 +183,4 @@ ul.check li::before { content: ''; position: absolute; left: 4px; top: .55em; wi
   .nav.open { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
+.nav .lang + .lang { margin-left: -10px; }

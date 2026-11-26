@@ -6,6 +6,7 @@
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <link rel="canonical" href="{{canonical}}">
+{{alternates}}
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:type" content="website">
@@ -19,7 +20,7 @@
 <a class="skip" href="#main">{{t_skip}}</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="{{link:home}}">Q<span class="plus">+</span>luch<small>Ключ</small></a>
+    <a class="logo" href="{{logo_link}}">Q<span class="plus">+</span>luch<small>{{logo_small}}</small></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">{{t_menu}}</button>
     <nav class="nav" id="nav" aria-label="{{t_nav}}">
 {{nav}}

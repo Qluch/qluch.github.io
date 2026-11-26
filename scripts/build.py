@@ -8,12 +8,12 @@
 <!--
 title: Заголовок вкладки
 description: Описание для поиска (1–2 предложения)
-lang: ru | es
+lang: ru | es | ca | en
 out: help/index.html        (куда положить готовый файл)
 nav: help                   (какой пункт меню подсветить)
 -->
 Дальше — HTML содержимого страницы. Внутри можно писать:
-  {{link:help}}         ссылка на страницу (home, help, programs, materials, about, es)
+  {{link:help}}         ссылка на страницу (home, help, programs, materials, about, es, ca, en)
   {{root}}              путь к корню сайта (для картинок и css)
   {{char:orange}}       персонаж (orange, olive, blue, purple, pink, black, group)
   {{telegram_feed}}     последние посты из Telegram (src/data/telegram.json)
@@ -33,17 +33,25 @@ layout = (SRC / "layout.html").read_text(encoding="utf-8")
 
 PAGES = {  # ключ -> путь в корне сайта
     "home": "", "help": "help/", "programs": "programs/",
-    "materials": "materials/", "about": "about/", "es": "es/",
+    "materials": "materials/", "about": "about/", "es": "es/", "ca": "ca/", "en": "en/",
 }
+
+# Переключатель языков: ключ страницы, подпись, код языка
+LANGS = [("home", "RU", "ru"), ("es", "ES", "es"), ("ca", "CA", "ca"), ("en", "EN", "en")]
 
 UI = {
     "ru": {"skip": "К содержанию", "menu": "Меню", "nav": "Основное меню"},
     "es": {"skip": "Ir al contenido", "menu": "Menú", "nav": "Menú principal"},
+    "ca": {"skip": "Vés al contingut", "menu": "Menú", "nav": "Menú principal"},
+    "en": {"skip": "Skip to content", "menu": "Menu", "nav": "Main menu"},
 }
 
 NAV = {
     "ru": [("programs", "Встречи и программы"), ("materials", "Материалы"), ("about", "О нас и участие"), ("help", "Поддержка")],
-    "es": [("es", "Q+luch en español")],
+    # на иностранных страницах меню ведёт по разделам этой же страницы
+    "es": [("#actividades", "Qué hacemos"), ("#parejas", "Voluntariado"), ("#colabora", "Colabora")],
+    "ca": [("#activitats", "Què fem"), ("#parelles", "Voluntariat"), ("#collabora", "Col·labora")],
+    "en": [("#activities", "What we do"), ("#track-record", "Track record"), ("#contact", "Contact")],
 }
 
 
@@ -91,16 +99,24 @@ def build_page(path):
     lang = meta.get("lang", "ru")
 
     nav_items = []
-    for key, label in NAV["ru" if lang == "ru" else "es"]:
+    for key, label in NAV[lang]:
+        if key.startswith("#"):
+            nav_items.append(f'<a href="{key}">{label}</a>')
+            continue
         cur = ' aria-current="page"' if meta.get("nav") == key else ""
         nav_items.append(f'<a href="{{{{link:{key}}}}}"{cur}>{label}</a>')
-    if lang == "ru":
-        nav_items.append('<a class="lang" href="{{link:es}}" lang="es">ES</a>')
-    else:
-        nav_items.append('<a class="lang" href="{{link:home}}" lang="ru">RU</a>')
+    for key, label, code in LANGS:
+        if code != lang:
+            nav_items.append(f'<a class="lang" href="{{{{link:{key}}}}}" lang="{code}" hreflang="{code}">{label}</a>')
+    alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{code}" href="{site["url"]}{PAGES[key]}">' for key, _, code in LANGS
+    )
 
     page = layout
     page = page.replace("{{nav}}", "\n".join(nav_items))
+    page = page.replace("{{alternates}}", alternates)
+    page = page.replace("{{logo_link}}", "{{link:home}}" if lang == "ru" else "{{link:" + meta.get("nav", lang) + "}}")
+    page = page.replace("{{logo_small}}", "Ключ" if lang == "ru" else "")
     page = page.replace("{{content}}", body)
     page = page.replace("{{title}}", html.escape(meta["title"]))
     page = page.replace("{{description}}", html.escape(meta.get("description", "")))
