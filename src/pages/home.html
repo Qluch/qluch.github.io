@@ -1,6 +1,6 @@
 <!--
 title: Q+luch (Ключ) — русскоязычное ЛГБТК+ сообщество в Барселоне
-description: Помогаем русскоязычным квир-беженцам и мигрантам в Каталонии: равные консультации, разговорные клубы испанского и каталанского, языковые пары, лекции и встречи в Барселоне.
+description: Русскоязычное ЛГБТК+ сообщество в Барселоне: разговорные клубы испанского и каталанского, языковые пары, ридинг-группа, поэтические вечера и лекции.
 lang: ru
 out: index.html
 nav: home
@@ -9,7 +9,7 @@ nav: home
   <div class="wrap">
     <div class="hero-text">
       <h1>Ключ к жизни в&nbsp;Каталонии</h1>
-      <p class="lead">Q+luch — русскоязычное ЛГБТК+ сообщество в Барселоне. Мы помогаем квир-беженцам и мигрантам разобраться с новой страной, выучить язык и найти своих.</p>
+      <p class="lead">Q+luch — русскоязычное ЛГБТК+ сообщество в Барселоне. Мы встречаемся, вместе учим языки, делимся опытом и обживаемся в новой стране — среди своих.</p>
       <ul class="pills" aria-label="Что открывает ключ">
         <li>дом</li><li>документы</li><li>поддержка</li><li>язык</li><li>дружба</li><li>безопасность</li>
       </ul>
@@ -21,20 +21,20 @@ nav: home
 <section>
   <div class="wrap">
     <div class="doors">
-      <a class="door help" href="{{link:help}}">
-        <span class="arrow" aria-hidden="true">→</span>
-        <h3>Мне нужна помощь</h3>
-        <p>Бесплатные равные консультации, чат для транс- и небинарных персон, экстренные телефоны.</p>
-      </a>
       <a class="door come" href="{{link:programs}}">
         <span class="arrow" aria-hidden="true">→</span>
-        <h3>Хочу прийти на встречу</h3>
-        <p>Разговорные клубы, языковые пары, ридинг-группа, лекции и вечера в Барселоне.</p>
+        <h3>Прийти на встречу</h3>
+        <p>Разговорные клубы, языковые пары, ридинг-группа, поэтические вечера и лекции в Барселоне.</p>
+      </a>
+      <a class="door read" href="{{link:materials}}">
+        <span class="arrow" aria-hidden="true">→</span>
+        <h3>Посмотреть материалы</h3>
+        <p>Записи лекций о медицине, жилье и образовании, полезные гайды.</p>
       </a>
       <a class="door join" href="{{link:about}}#join">
         <span class="arrow" aria-hidden="true">→</span>
-        <h3>Хочу помочь</h3>
-        <p>Волонтёрство, языковые пары для носителей, участие в ассоциации.</p>
+        <h3>Участвовать</h3>
+        <p>Стать волонтёром, предложить свою встречу или идею, присоединиться к ассоциации.</p>
       </a>
     </div>
   </div>
@@ -45,38 +45,38 @@ nav: home
     <h2>Что мы делаем</h2>
     <div class="cards">
       <article class="card">
-        <div class="art pink">{{char:pink}}</div>
+        <div class="art"><img src="{{root}}assets/img/cards/club-viajes.jpg" alt="" loading="lazy"></div>
         <div class="body">
           <h3>Разговорный клуб</h3>
-          <p>Практикуем испанский и каталанский в безопасной компании. Любой уровень.</p>
+          <p>Практикуем испанский и каталанский в своей компании. Любой уровень.</p>
           <p class="meta">По субботам в ACATHI, обычно два раза в месяц</p>
         </div>
       </article>
       <article class="card">
-        <div class="art orange">{{char:orange}}</div>
+        <div class="art"><img src="{{root}}assets/img/cards/pairs.jpg" alt="" loading="lazy"></div>
         <div class="body">
           <h3>Языковые пары</h3>
-          <p>10 встреч один на один с волонтёром-носителем языка из ЛГБТК+ сообщества.</p>
+          <p>10 встреч один на один с носителем языка из ЛГБТК+ сообщества.</p>
           <p class="meta">Запись через форму</p>
         </div>
       </article>
       <article class="card">
-        <div class="art blue">{{char:blue}}</div>
+        <div class="art"><img src="{{root}}assets/img/cards/reading.jpg" alt="" loading="lazy" style="object-position:center 40%"></div>
         <div class="body">
-          <h3>Равные консультации</h3>
-          <p>Помогаем сориентироваться: документы, убежище, жильё, медицина, курсы.</p>
-          <p class="meta">Онлайн через бота</p>
+          <h3>КвирРидинг-группа</h3>
+          <p>Раз в месяц читаем и обсуждаем квир-тексты на русском.</p>
+          <p class="meta">Суббота, 18:00 · ACATHI</p>
         </div>
       </article>
     </div>
-    <p style="margin-top:20px"><a class="btn ghost" href="{{link:programs}}">Все программы</a></p>
+    <p style="margin-top:20px"><a class="btn ghost" href="{{link:programs}}">Все встречи и программы</a></p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <h2>Свежее в Telegram</h2>
-    <p class="muted">Анонсы встреч и новости мы публикуем в канале <a href="{{contacts.telegram}}">@qluchbcn</a>.</p>
+    <p class="muted">Анонсы встреч и новости — в канале <a href="{{contacts.telegram}}">@qluchbcn</a> и в <a href="{{contacts.instagram}}">Instagram</a>.</p>
     {{telegram_feed}}
   </div>
 </section>
