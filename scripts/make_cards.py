@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Собирает картинки для карточек из персонажей макета (scripts/figma_chars.py).
+
+Каждая картинка — небольшая SVG-сцена 800x400: фон из палитры, персонажи
+выглядывают снизу, иногда реплики-облачка. Результат дописывается
+в src/data/characters.json под ключами card_* и group, после чего
+их можно вставлять на страницы как {{char:card_club}}.
+
+Запуск: python3 scripts/make_cards.py && python3 scripts/build.py
+"""
+import json
+from pathlib import Path
+
+from figma_chars import CHARS
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "src" / "data" / "characters.json"
+
+W, H = 800, 400
+INK = "#2C2825"
+
+
+def put(name, x, y, h, flip=False):
+    """Персонаж высотой h, верхний левый угол рамки в (x, y)."""
+    (bx, by, bw, bh), body = CHARS[name]
+    s = h / bh
+    w = bw * s
+    if flip:
+        t = f"translate({x + w:.1f} {y:.1f}) scale({-s:.4f} {s:.4f}) translate({-bx} {-by})"
+    else:
+        t = f"translate({x:.1f} {y:.1f}) scale({s:.4f}) translate({-bx} {-by})"
+    return f'<g transform="{t}">{body}</g>'
+
+
+def bubble(x, y, text, tail="left", fs=30, fill="#fff"):
+    """Облачко-реплика. (x, y) — левый верхний угол."""
+    w = int(len(text) * fs * 0.56 + fs * 1.3)
+    h = int(fs * 2.0)
+    r = h / 2
+    if tail == "left":
+        tp = f"M{x + 26} {y + h - 4} L{x + 14} {y + h + 22} L{x + 52} {y + h - 4}Z"
+    else:
+        tp = f"M{x + w - 52} {y + h - 4} L{x + w - 14} {y + h + 22} L{x + w - 26} {y + h - 4}Z"
+    return (
+        f'<g><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
+        f'<path d="{tp}" fill="{fill}"/>'
+        f'<text x="{x + w / 2}" y="{y + h / 2 + fs * 0.36}" text-anchor="middle" '
+        f'font-family="Onest, system-ui, sans-serif" font-weight="500" font-size="{fs}" fill="{INK}">{text}</text></g>'
+    )
+
+
+def star(cx, cy, r, fill="#FDD817"):
+    pts = []
+    for i in range(8):
+        rr = r if i % 2 == 0 else r * 0.38
+        a = i * 3.14159 / 4
+        import math
+        pts.append(f"{cx + rr * math.sin(a):.1f},{cy - rr * math.cos(a):.1f}")
+    return f'<polygon points="{" ".join(pts)}" fill="{fill}"/>'
+
+
+def heart(cx, cy, s, fill="#FF86C9"):
+    return (f'<path transform="translate({cx} {cy}) scale({s})" '
+            f'd="M0 12C-14 0-26-6-26-18C-26-28-18-34-10-34C-5-34-2-31 0-27C2-31 5-34 10-34C18-34 26-28 26-18C26-6 14 0 0 12Z" fill="{fill}"/>')
+
+
+def scene(bg, *parts, label=""):
+    return (f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" '
+            f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+            f'<rect width="{W}" height="{H}" fill="{bg}"/>' + "".join(parts) + "</svg>")
+
+
+CARDS = {
+    # Разговорный клуб испанского: болтают на испанском
+    "card_club": scene(
+        "#FFAACC",
+        put("olive", 70, 170, 330),
+        put("orange", 250, 120, 380),
+        put("blue", 520, 150, 330),
+        bubble(70, 50, "¡Hola! ¿Qué tal?", "right"),
+        bubble(520, 60, "¡Muy bien!", "left"),
+    ),
+    # Каталанский клуб
+    "card_catala": scene(
+        "#828F40",
+        put("purple", 110, 150, 330),
+        put("yellow", 400, 150, 330, flip=True),
+        bubble(70, 40, "Bon dia!", "right"),
+        bubble(480, 40, "Com va?", "left"),
+    ),
+    # Языковые пары: двое, разные языки
+    "card_pairs": scene(
+        "#FFA91E",
+        put("blue", 110, 160, 320),
+        put("pink", 420, 130, 340, flip=True),
+        bubble(80, 50, "Привет!", "right"),
+        bubble(490, 50, "¡Hola!", "left"),
+    ),
+    # Ридинг-группа: розовый и жёлтый читают книжку (как в макете)
+    "card_reading": scene(
+        "#D9C7FF",
+        f'<g transform="translate(-160 -330) scale(0.62)">'
+        + CHARS["yellow"][1] + CHARS["pink"][1] + CHARS["book"][1] + "</g>",
+        star(640, 90, 26, "#fff"), star(700, 160, 14, "#fff"),
+    ),
+    # Группа поддержки: все вместе, рядом сердечко
+    "card_support": scene(
+        "#7EBDD3",
+        f'<g transform="translate(-110 -260) scale(0.6)">'
+        + CHARS["blue"][1] + CHARS["purple"][1] + CHARS["orange"][1]
+        + CHARS["olive"][1] + CHARS["black"][1] + "</g>",
+        heart(640, 110, 1.6, "#FF86C9"), heart(700, 60, 0.9, "#fff"),
+    ),
+    # Поэтические вечера: ночь, звёзды, слушают с закрытыми глазами
+    "card_poetry": scene(
+        "#8F4082",
+        star(90, 70, 22), star(180, 130, 12, "#fff"), star(640, 60, 18, "#fff"),
+        star(720, 140, 26), star(400, 50, 12),
+        '<circle cx="560" cy="110" r="38" fill="#FDD817"/><circle cx="578" cy="98" r="34" fill="#8F4082"/>',
+        put("yellow", 80, 180, 280),
+        put("blue", 330, 150, 300, flip=True),
+        put("black", 540, 200, 260),
+    ),
+    # Лекции: доска и слушатели
+    "card_lectures": scene(
+        "#F7F2EE",
+        '<rect x="230" y="34" width="340" height="190" rx="18" fill="#828F40"/>'
+        '<rect x="262" y="70" width="180" height="16" rx="8" fill="#F7F2EE"/>'
+        '<rect x="262" y="104" width="250" height="12" rx="6" fill="#F7F2EE" opacity=".7"/>'
+        '<rect x="262" y="132" width="210" height="12" rx="6" fill="#F7F2EE" opacity=".7"/>'
+        '<rect x="262" y="160" width="230" height="12" rx="6" fill="#F7F2EE" opacity=".7"/>'
+        '<rect x="390" y="224" width="20" height="40" fill="#13171A"/>',
+        put("orange", 40, 200, 260),
+        put("purple", 250, 250, 230),
+        put("olive", 500, 230, 240, flip=True),
+    ),
+}
+
+# Обложка: группа персонажей из макета (слайд «место встречи?»)
+GROUP = (
+    '<svg viewBox="390 420 1200 660" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+    + CHARS["blue"][1] + CHARS["purple"][1] + CHARS["orange"][1]
+    + CHARS["olive"][1] + CHARS["black"][1] + "</svg>"
+)
+
+data = json.loads(OUT.read_text(encoding="utf-8"))
+data.update(CARDS)
+data["group"] = GROUP
+OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+print("Готово:", ", ".join(list(CARDS) + ["group"]))
