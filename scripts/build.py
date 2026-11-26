@@ -96,6 +96,8 @@ def build_page(path):
     out = meta["out"]
     depth = out.count("/")
     root = "../" * depth
+    if meta.get("absolute") == "yes":  # 404: открывается по любому адресу, пути от корня сайта
+        root = "/"
     lang = meta.get("lang", "ru")
 
     nav_items = []
@@ -115,6 +117,7 @@ def build_page(path):
     page = layout
     page = page.replace("{{nav}}", "\n".join(nav_items))
     page = page.replace("{{alternates}}", alternates)
+    page = page.replace("{{site_url}}", site["url"])
     page = page.replace("{{logo_link}}", "{{link:home}}" if lang == "ru" else "{{link:" + meta.get("nav", lang) + "}}")
     page = page.replace("{{logo_small}}", "Ключ" if lang == "ru" else "")
     page = page.replace("{{content}}", body)
