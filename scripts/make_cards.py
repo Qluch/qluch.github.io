@@ -137,12 +137,48 @@ CARDS = {
     ),
 }
 
-# Обложка: группа персонажей из макета (слайд «место встречи?»)
-GROUP = (
-    '<svg viewBox="390 420 1200 660" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
-    + CHARS["blue"][1] + CHARS["purple"][1] + CHARS["orange"][1]
-    + CHARS["olive"][1] + CHARS["black"][1] + "</svg>"
+# Обложка: группа персонажей из макета (слайд «место встречи?») с живыми глазами.
+# Разметка для assets/js/eyes.js: у каждого персонажа <g class="ch">,
+# глаза в <g class="eyes">, зрачки — class="pupil" с допустимым сдвигом data-rx/data-ry.
+import re
+
+
+def parts(name):
+    return re.findall(r"<(?:path|ellipse|circle)[^>]*/>", CHARS[name][1])
+
+
+def open_eye(cx, cy, rx, ry, pr, ink="#2C2825", white="white"):
+    """Открытый глаз: белок и зрачок, который может двигаться внутри белка."""
+    return (f'<g class="eye"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{white}"/>'
+            f'<circle class="pupil" cx="{cx}" cy="{cy}" r="{pr}" fill="{ink}" '
+            f'data-rx="{max(rx - pr - 2, 1):.1f}" data-ry="{max(ry - pr - 2, 1):.1f}"/></g>')
+
+
+def lively(name, eyes_open, eyes_closed=None, extra_before="", extra_after=""):
+    p = parts(name)
+    body = p[0]
+    out = f'<g class="ch" data-ch="{name}">{body}{extra_before}'
+    if eyes_closed:  # спит: дужки, а открытые глаза спрятаны и появляются иногда
+        out += f'<g class="eyes closed">{eyes_closed}</g><g class="eyes peek" style="opacity:0">{eyes_open}</g>'
+    else:
+        out += f'<g class="eyes">{eyes_open}</g>'
+    return out + extra_after + "</g>"
+
+
+pb = parts("blue"); pp = parts("purple"); po = parts("orange"); pl = parts("olive"); pk = parts("black")
+GROUP_BODY = (
+    lively("blue", open_eye(1163.5, 664, 15, 19, 8) + open_eye(1209.5, 664, 15, 19, 8),
+           eyes_closed=pb[1] + pb[2])
+    + lively("purple", open_eye(1232, 813.5, 13, 21.5, 7) + open_eye(1266, 813.5, 13, 21.5, 7),
+             extra_before=pp[1])
+    + lively("orange", open_eye(922.5, 631, 45.5, 34, 16.5, "#2A2A2A") + open_eye(1021, 631, 45.5, 34, 16.5, "#2A2A2A"))
+    + lively("olive", open_eye(720.5, 867, 15.5, 25, 8.5, "#2A2A2A") + open_eye(761.5, 867, 15.5, 25, 8.5, "#2A2A2A"),
+             extra_after=pl[5])
+    + lively("black", open_eye(1059, 997, 15, 18, 8, "#13171A") + open_eye(1105, 997, 15, 18, 8, "#13171A"),
+             eyes_closed=pk[1] + pk[2])
 )
+GROUP = ('<svg class="lively" viewBox="390 420 1200 660" xmlns="http://www.w3.org/2000/svg" '
+         'aria-hidden="true" focusable="false">' + GROUP_BODY + "</svg>")
 
 data = json.loads(OUT.read_text(encoding="utf-8"))
 data.update(CARDS)

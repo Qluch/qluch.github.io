@@ -184,3 +184,9 @@ ul.check li::before { content: ''; position: absolute; left: 4px; top: .55em; wi
 }
 @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
 .nav .lang + .lang { margin-left: -10px; }
+
+/* живые глаза на обложке (assets/js/eyes.js) */
+.lively .pupil { transition: transform .18s ease-out; }
+.lively .eyes { transform-box: fill-box; transform-origin: center; transition: transform .07s ease-in, opacity .15s; }
+.lively .eyes.blink { transform: scaleY(.1); }
+@media (prefers-reduced-motion: reduce) { .lively .pupil, .lively .eyes { transition: none; } }
