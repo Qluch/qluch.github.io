@@ -207,3 +207,18 @@ ul.check li::before { content: ''; position: absolute; left: 4px; top: .55em; wi
   .hero .pills li:nth-child(odd):hover { transform: rotate(2deg); }
   .hero .pills li:nth-child(3n):hover { transform: rotate(-1.5deg); }
 }
+
+/* выбор языка с глобусом — на телефоне рядом с кнопкой «Меню» */
+.header-tools { display: flex; gap: 8px; align-items: center; }
+.langs { position: relative; display: none; }
+.langs summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 15px; }
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary svg { width: 18px; height: 18px; }
+.langs ul { position: absolute; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px; margin: 0; list-style: none; box-shadow: 0 8px 24px rgba(0,0,0,.08); min-width: 150px; z-index: 10; }
+.langs a { display: block; padding: 8px 12px; border-radius: 10px; text-decoration: none; }
+.langs a:hover { background: var(--bg); }
+.langs a[aria-current] { font-weight: 700; }
+@media (max-width: 640px) {
+  .langs { display: block; }
+  .nav .lang { display: none; }
+}

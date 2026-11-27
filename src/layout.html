@@ -25,7 +25,10 @@
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="{{logo_link}}">Q<span class="plus">+</span>luch<small>{{logo_small}}</small></a>
+    <div class="header-tools">
+    {{langmenu}}
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">{{t_menu}}</button>
+    </div>
     <nav class="nav" id="nav" aria-label="{{t_nav}}">
 {{nav}}
     </nav>
@@ -36,6 +39,7 @@
 </main>
 {{footer}}
 {{quick_exit}}
+<script>document.addEventListener("click",function(e){var d=document.querySelector("details.langs[open]");if(d&&!d.contains(e.target))d.open=false;});</script>
 <script src="{{root}}assets/js/eyes.js" defer></script>
 </body>
 </html>

@@ -38,6 +38,10 @@ PAGES = {  # ключ -> путь в корне сайта
 
 # Переключатель языков: ключ страницы, подпись, код языка
 LANGS = [("home", "RU", "ru"), ("es", "ES", "es"), ("ca", "CA", "ca"), ("en", "EN", "en")]
+LANG_NAMES = {"ru": "Русский", "es": "Español", "ca": "Català", "en": "English"}
+GLOBE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+         '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9'
+         'c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>')
 
 UI = {
     "ru": {"skip": "К содержанию", "menu": "Меню", "nav": "Основное меню"},
@@ -110,12 +114,22 @@ def build_page(path):
     for key, label, code in LANGS:
         if code != lang:
             nav_items.append(f'<a class="lang" href="{{{{link:{key}}}}}" lang="{code}" hreflang="{code}">{label}</a>')
+    # выпадающий выбор языка с глобусом (виден на телефоне рядом с кнопкой меню)
+    cur_code = next(code for _, label, code in LANGS if code == lang)
+    lang_links = "".join(
+        f'<li><a href="{{{{link:{key}}}}}" lang="{code}" hreflang="{code}"'
+        + (' aria-current="true"' if code == lang else "") + f'>{LANG_NAMES[code]}</a></li>'
+        for key, _, code in LANGS
+    )
+    langmenu = (f'<details class="langs"><summary aria-label="Язык · Idioma · Llengua · Language">{GLOBE}'
+                f'<span>{cur_code.upper()}</span></summary><ul>{lang_links}</ul></details>')
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{code}" href="{site["url"]}{PAGES[key]}">' for key, _, code in LANGS
     )
 
     page = layout
     page = page.replace("{{nav}}", "\n".join(nav_items))
+    page = page.replace("{{langmenu}}", langmenu)
     page = page.replace("{{alternates}}", alternates)
     page = page.replace("{{site_url}}", site["url"])
     page = page.replace("{{logo_link}}", "{{link:home}}" if lang == "ru" else "{{link:" + meta.get("nav", lang) + "}}")
