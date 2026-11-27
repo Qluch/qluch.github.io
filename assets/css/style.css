@@ -190,3 +190,12 @@ ul.check li::before { content: ''; position: absolute; left: 4px; top: .55em; wi
 .lively .eyes { transform-box: fill-box; transform-origin: center; transition: transform .07s ease-in, opacity .15s; }
 .lively .eyes.blink { transform: scaleY(.1); }
 @media (prefers-reduced-motion: reduce) { .lively .pupil, .lively .eyes { transition: none; } }
+.lively .ch { transform-box: fill-box; transform-origin: 50% 100%; }
+.lively .ch.brr { animation: brr .5s ease-in-out; }
+.lively .ch.brr .pupil { transition: transform .06s linear; }
+@keyframes brr {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-2.5deg); } 30% { transform: rotate(2.5deg); }
+  45% { transform: rotate(-2deg); }  60% { transform: rotate(1.5deg); } 75% { transform: rotate(-.8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .lively .ch.brr { animation: none; } }

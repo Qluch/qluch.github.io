@@ -20,9 +20,39 @@
     p.style.transform = "translate(" + (fx * rx).toFixed(1) + "px," + (fy * ry).toFixed(1) + "px)";
   }
 
+  // Глаза в кучку: курсор прямо между глаз. Персонаж смотрит на него
+  // чуть больше секунды, потом «бррр» — трясёт головой, глаза разбегаются
+  // и выравниваются, и дальше смотрит прямо, пока курсор не уйдёт.
+  var state = new Map();      // ch -> { mode: normal | cross | brr | straight, timer }
+  function st(ch) { if (!state.has(ch)) state.set(ch, { mode: "normal" }); return state.get(ch); }
+
+  function brrr(ch) {
+    var s = st(ch);
+    s.mode = "brr";
+    ch.classList.add("brr");
+    var ps = pupils(ch).filter(function (p) { return p.closest(".eyes").style.opacity !== "0"; });
+    var mx = ps.reduce(function (a, p) { return a + +p.getAttribute("cx"); }, 0) / (ps.length || 1);
+    // кадры дрожания: зрачки разлетаются в разные стороны
+    var frames = [[-1, -0.5], [1, 0.4], [-0.8, 0.6], [0.9, -0.5], [-0.6, 0.3], [0.5, -0.2], [0, 0]];
+    frames.forEach(function (f, i) {
+      setTimeout(function () {
+        ps.forEach(function (p, j) {
+          var side = +p.getAttribute("cx") < mx ? -1 : 1;   // левый глаз влево, правый вправо
+          setGaze(p, f[0] * side, f[1] * (j ? -1 : 1));
+        });
+      }, i * 70);
+    });
+    setTimeout(function () {
+      ch.classList.remove("brr");
+      var eyes = ch.querySelector(".eyes:not(.closed):not(.peek)");
+      if (eyes) { eyes.classList.add("blink"); setTimeout(function () { eyes.classList.remove("blink"); }, 140); }
+      s.mode = "straight";
+    }, frames.length * 70 + 120);
+  }
+
   function lookAt(ch, x, y) {
-    var ps = pupils(ch);
-    // курсор прямо между глаз — глаза в кучку (косят к переносице)
+    var ps = pupils(ch), s = st(ch);
+    if (s.mode === "brr") return;
     var shown = ps.filter(function (p) { return p.closest(".eyes").style.opacity !== "0"; });
     if (shown.length === 2) {
       var ax = +shown[0].getAttribute("cx"), ay = +shown[0].getAttribute("cy");
@@ -31,16 +61,23 @@
       var half = Math.abs(bx - ax) / 2;
       var near = Math.max(half * 1.3, 40);
       var dm = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
-      if (dm < near) {
+      if (s.mode === "straight") {
+        if (dm < near * 1.5) { shown.forEach(function (p) { setGaze(p, 0, 0); }); return; }
+        s.mode = "normal";
+      } else if (dm < near) {
         shown.forEach(function (p) {
           var cx = +p.getAttribute("cx");
           setGaze(p, cx < mx ? 1 : -1, Math.max(-0.6, Math.min(0.6, (y - my) / near)));
         });
-        ch.classList.add("cross");
+        if (s.mode !== "cross") {
+          s.mode = "cross";
+          s.timer = setTimeout(function () { if (s.mode === "cross") brrr(ch); }, 1300);
+        }
         return;
       }
     }
-    ch.classList.remove("cross");
+    if (s.mode === "cross") { clearTimeout(s.timer); }
+    if (s.mode !== "straight") s.mode = "normal";
     ps.forEach(function (p) {
       var cx = +p.getAttribute("cx"), cy = +p.getAttribute("cy");
       var dx = x - cx, dy = y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
