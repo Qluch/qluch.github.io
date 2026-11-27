@@ -21,10 +21,30 @@
   }
 
   function lookAt(ch, x, y) {
-    pupils(ch).forEach(function (p) {
+    var ps = pupils(ch);
+    // курсор прямо между глаз — глаза в кучку (косят к переносице)
+    var shown = ps.filter(function (p) { return p.closest(".eyes").style.opacity !== "0"; });
+    if (shown.length === 2) {
+      var ax = +shown[0].getAttribute("cx"), ay = +shown[0].getAttribute("cy");
+      var bx = +shown[1].getAttribute("cx"), by = +shown[1].getAttribute("cy");
+      var mx = (ax + bx) / 2, my = (ay + by) / 2;
+      var half = Math.abs(bx - ax) / 2;
+      var near = Math.max(half * 1.3, 40);
+      var dm = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
+      if (dm < near) {
+        shown.forEach(function (p) {
+          var cx = +p.getAttribute("cx");
+          setGaze(p, cx < mx ? 1 : -1, Math.max(-0.6, Math.min(0.6, (y - my) / near)));
+        });
+        ch.classList.add("cross");
+        return;
+      }
+    }
+    ch.classList.remove("cross");
+    ps.forEach(function (p) {
       var cx = +p.getAttribute("cx"), cy = +p.getAttribute("cy");
       var dx = x - cx, dy = y - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var k = Math.min(1, d / 300);           // близко к глазу — сдвиг меньше
+      var k = Math.min(1, d / 150);           // близко к глазу — сдвиг меньше
       setGaze(p, (dx / d) * k, (dy / d) * k);
     });
   }
