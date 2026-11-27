@@ -199,3 +199,11 @@ ul.check li::before { content: ''; position: absolute; left: 4px; top: .55em; wi
   45% { transform: rotate(-2deg); }  60% { transform: rotate(1.5deg); } 75% { transform: rotate(-.8deg); }
 }
 @media (prefers-reduced-motion: reduce) { .lively .ch.brr { animation: none; } }
+
+/* слова-плашки на обложке чуть меняют наклон при наведении */
+.hero .pills li { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); cursor: default; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero .pills li:hover { transform: rotate(-3deg); }
+  .hero .pills li:nth-child(odd):hover { transform: rotate(2deg); }
+  .hero .pills li:nth-child(3n):hover { transform: rotate(-1.5deg); }
+}
